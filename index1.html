@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STREET SURVIVOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=DotGothic16&family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #d9c8a3;
+    --paper-dark: #a89572;
+    --ink: #1a1612;
+    --ink-soft: #3a3128;
+    --blood: #8b1a1a;
+    --rust: #6b3410;
+    --moss: #4a5a2a;
+    --grime: #2a2520;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #1a1612;
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse at 30% 20%, rgba(139,26,26,0.08), transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(74,90,42,0.08), transparent 50%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0.4 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 18px 30px;
+    border: 1px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--blood), 8px 8px 30px rgba(0,0,0,0.6);
+    position: relative;
+    margin-bottom: 24px;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.5'/><feColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 0.15 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: relative;
+  }
+  h1 {
+    font-family: 'Special Elite', monospace;
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  h1 .blood { color: var(--blood); }
+  .day-counter {
+    font-family: 'Special Elite', monospace;
+    font-size: 18px;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+  }
+  .tagline {
+    font-style: italic;
+    font-size: 14px;
+    margin-top: 4px;
+    color: var(--ink-soft);
+    position: relative;
+  }
+
+  /* STATUS BAR */
+  .status {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    position: relative;
+  }
+  .stat {
+    background: rgba(26,22,18,0.08);
+    border: 1px dashed var(--ink-soft);
+    padding: 8px 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .stat .label { color: var(--ink-soft); font-size: 10px; }
+  .stat .value {
+    font-size: 22px;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .stat.danger .value { color: var(--blood); }
+  .stat.heat-high { background: rgba(139,26,26,0.18); border-color: var(--blood); }
+
+  /* MAIN GRID */
+  .main {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+  }
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 22px;
+    box-shadow: 4px 4px 0 var(--rust), 8px 8px 24px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.5'/><feColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 0.12 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .panel > * { position: relative; }
+  .panel h2 {
+    font-family: 'Special Elite', monospace;
+    font-size: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .panel h2 small {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+    margin-left: 8px;
+  }
+
+  /* LOCATIONS */
+  .locations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .location {
+    background: #c8b58e;
+    border: 1px solid var(--ink);
+    padding: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    text-align: left;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink-soft);
+  }
+  .location:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--blood);
+  }
+  .location:disabled { opacity: 0.4; cursor: not-allowed; }
+  .location .name {
+    font-family: 'Special Elite', monospace;
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .location .desc {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .location .risks {
+    font-family: 'Special Elite', monospace;
+    font-size: 10px;
+    border-top: 1px dashed var(--ink-soft);
+    padding-top: 6px;
+    color: var(--ink-soft);
+  }
+  .location .risks span { display: inline-block; margin-right: 8px; }
+  .risk-high { color: var(--blood); font-weight: bold; }
+
+  /* INVENTORY */
+  .inventory {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .card {
+    background: #e8d9b3;
+    border: 1px solid var(--ink-soft);
+    padding: 8px;
+    font-size: 11px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s;
+    box-shadow: 1px 1px 0 var(--ink-soft);
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card .cname {
+    font-family: 'Special Elite', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .card .cflavor {
+    font-style: italic;
+    font-size: 10px;
+    color: var(--ink-soft);
+    line-height: 1.2;
+  }
+  .card.illegal { background: #b8967a; border-color: var(--blood); }
+  .card.illegal .cname { color: var(--blood); }
+  .card.rare { background: #d4b878; border-color: var(--rust); }
+
+  /* ACTIONS */
+  .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 18px;
+    font-family: 'Special Elite', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 2px 2px 0 var(--blood);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--blood);
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.danger { box-shadow: 2px 2px 0 var(--moss); }
+  .btn.danger:hover:not(:disabled) { box-shadow: 3px 3px 0 var(--moss); }
+
+  /* LOG */
+  .log-panel {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+  }
+  .log {
+    background: rgba(26,22,18,0.04);
+    border-left: 3px solid var(--blood);
+    padding: 12px 16px;
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .log-entry { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px dotted rgba(0,0,0,0.15); }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry .day {
+    font-family: 'Special Elite', monospace;
+    font-size: 11px;
+    color: var(--blood);
+    margin-right: 8px;
+  }
+  .log-entry.bad { color: var(--blood); }
+  .log-entry.good { color: var(--moss); }
+  .log-entry.flash {
+    animation: flash 1.2s ease-out;
+  }
+  @keyframes flash {
+    0% { background: rgba(139,26,26,0.35); transform: translateX(-4px); }
+    50% { background: rgba(139,26,26,0.2); }
+    100% { background: transparent; transform: translateX(0); }
+  }
+
+  /* MODAL */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal.show { display: flex; }
+  .modal-content {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 30px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(139,26,26,0.4);
+    position: relative;
+  }
+  .modal-content h3 {
+    font-family: 'Special Elite', monospace;
+    font-size: 22px;
+    margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+  .modal-content p { margin-bottom: 16px; line-height: 1.5; font-size: 16px; }
+  .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* CRAFT MENU */
+  .craft-list { display: flex; flex-direction: column; gap: 8px; }
+  .craft-recipe {
+    background: rgba(26,22,18,0.06);
+    border: 1px solid var(--ink-soft);
+    padding: 10px;
+    font-size: 13px;
+  }
+  .craft-recipe .rname {
+    font-family: 'Special Elite', monospace;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .craft-recipe .rdesc { font-style: italic; color: var(--ink-soft); margin-bottom: 8px; font-size: 12px; }
+  .craft-recipe button {
+    font-size: 11px;
+    padding: 6px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+    font-family: 'Special Elite', monospace;
+    letter-spacing: 0.05em;
+  }
+  .craft-recipe button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* SHELTER */
+  .shelter-info {
+    text-align: center;
+    padding: 12px;
+    border: 1px dashed var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .shelter-info .stage {
+    font-family: 'Special Elite', monospace;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .shelter-info .stage-flavor { font-style: italic; font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+
+  /* GAME OVER */
+  .game-over {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .game-over h2 {
+    font-family: 'Special Elite', monospace;
+    font-size: 36px;
+    color: var(--blood);
+    border: none;
+    margin-bottom: 16px;
+  }
+
+  /* empty state */
+  .empty {
+    text-align: center;
+    color: var(--ink-soft);
+    font-style: italic;
+    padding: 20px;
+    font-size: 14px;
+  }
+
+  /* QUICK NAV */
+  .quick-nav {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 50;
+  }
+  .qn-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--paper);
+    font-family: 'Special Elite', monospace;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--blood), 0 4px 12px rgba(0,0,0,0.5);
+    transition: transform 0.12s, box-shadow 0.12s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .qn-btn:hover, .qn-btn:active {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--blood), 0 4px 12px rgba(0,0,0,0.5);
+    background: var(--blood);
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+  ::-webkit-scrollbar-thumb { background: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header id="navStatus">
+    <div class="title-row">
+      <div>
+        <h1>STREET <span class="blood">SURVIVOR</span></h1>
+        <div class="tagline">— 段ボールに書かれた、ささやかな野望の記録 —</div>
+      </div>
+      <div class="day-counter" id="dayCounter">DAY 01 / AP 3</div>
+    </div>
+    <div class="status" id="statusBar"></div>
+  </header>
+
+  <div class="main">
+    <div class="panel" id="navLocations">
+      <h2>Locations <small>どこへ行く？ 1AP消費</small></h2>
+      <div class="locations" id="locations"></div>
+    </div>
+
+    <div class="panel" id="navInventory">
+      <h2>Pocket <small id="pocketCap">ポケット — 持ち歩いている物</small></h2>
+      <div class="inventory" id="inventory"></div>
+
+      <div id="stashWrap" style="display:none;margin-top:18px;">
+        <h2>Stash <small id="stashCap">拠点の隠し場所 — 警察も知らない</small></h2>
+        <div class="inventory" id="stash"></div>
+      </div>
+
+      <h2 style="margin-top:20px;" id="navShelter">Shelter <small>あなたの帝国</small></h2>
+      <div class="shelter-info" id="shelterInfo"></div>
+
+      <div class="actions">
+        <button class="btn" id="questBtn">依 頼 を 確 認</button>
+        <button class="btn" id="eatBtn">食 事 を と る</button>
+        <button class="btn" id="shopBtn">売 店 へ 行 く</button>
+        <button class="btn" id="craftBtn">合 成 / 製 薬</button>
+        <button class="btn" id="sellBtn">売 却</button>
+        <button class="btn" id="moveBtn" disabled>物 資 移 動 (要 拠 点)</button>
+        <button class="btn" id="upgradeBtn">拠 点 強 化</button>
+        <button class="btn danger" id="endDayBtn">この日を終える</button>
+      </div>
+    </div>
+
+    <div class="panel log-panel" id="logPanel">
+      <h2>Journal <small>誰も読まない日記</small></h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<nav class="quick-nav" aria-label="ページ内ナビ">
+  <button class="qn-btn" data-jump="navLocations" title="場所">1</button>
+  <button class="qn-btn" data-jump="navInventory" title="荷物">2</button>
+  <button class="qn-btn" data-jump="navShelter" title="拠点">3</button>
+  <button class="qn-btn" data-jump="logPanel" title="日記">4</button>
+</nav>
+
+<script>
+// ============ DATA ============
+const CARDS = {
+  // 食料・回復
+  bento: { name: '半分食べかけの弁当', flavor: '賞味期限を信じる強さ', type: 'food', value: 5, heal: 15, sellable: true, sellPrice: 30 },
+  bread: { name: '硬くなったパン', flavor: '噛めば歯茎が泣く', type: 'food', value: 3, heal: 8, sellable: true, sellPrice: 15 },
+  water: { name: 'ペットボトル(残)', flavor: '誰かの口がついている', type: 'food', value: 2, heal: 5, sellable: false },
+  // 廃材・素材
+  scrap: { name: '廃材', flavor: '他人のゴミ、自分の宝', type: 'material', sellable: true, sellPrice: 20 },
+  cardboard: { name: 'ダンボール', flavor: '我が家の建材', type: 'material', sellable: true, sellPrice: 10 },
+  wire: { name: '銅線', flavor: '金属屋が買い取ってくれる', type: 'material', sellable: true, sellPrice: 80 },
+  // 現金・情報
+  coin: { name: '小銭', flavor: '誰かの落とし物', type: 'cash', sellable: false, instantCash: 100 },
+  wallet: { name: '拾った財布', flavor: '中身を見るのは罪悪感の後', type: 'cash', sellable: false, instantCash: 800 },
+  // 薬の原料
+  herb: { name: '薬草らしき何か', flavor: '緑なら大体薬になる', type: 'reagent', sellable: true, sellPrice: 40 },
+  pill: { name: '正体不明の錠剤', flavor: '誰かの処方箋の残党', type: 'reagent', sellable: true, sellPrice: 60 },
+  powder: { name: '怪しい粉', flavor: '小麦粉だと信じたい', type: 'reagent_dark', sellable: true, sellPrice: 150 },
+  // 完成薬
+  safe_drug: { name: 'ハーブ系滋養剤', flavor: '効くかは気持ち次第', type: 'drug', sellable: true, sellPrice: 250 },
+  dark_drug: { name: '無認可の何か', flavor: '客の目が物語る', type: 'drug_illegal', sellable: true, sellPrice: 800, heat: 25 },
+};
+
+const LOCATIONS = [
+  {
+    id: 'park',
+    name: '中央公園',
+    desc: '鳩と老人と、自分。',
+    cost: 1,
+    drops: [['bento',30],['bread',35],['water',25],['cardboard',40],['scrap',20],['herb',8]],
+    crime: { 軽: 8, 中: 2, 重: 0 },
+    police: 5,
+  },
+  {
+    id: 'station',
+    name: '駅前広場',
+    desc: '人混みの中、誰もが俯いている。',
+    cost: 1,
+    drops: [['coin',45],['bento',20],['wallet',5],['bread',15],['cardboard',10]],
+    crime: { 軽: 25, 中: 10, 重: 2 },
+    police: 30,
+  },
+  {
+    id: 'backstreet',
+    name: '繁華街裏',
+    desc: 'ネオンの裏で、何かが取引されている。',
+    cost: 1,
+    drops: [['coin',25],['herb',20],['pill',18],['powder',8],['wallet',6],['wire',10]],
+    crime: { 軽: 30, 中: 25, 重: 8 },
+    police: 35,
+  },
+  {
+    id: 'river',
+    name: '河川敷',
+    desc: '雑草と、誰かが捨てた人生。',
+    cost: 1,
+    drops: [['scrap',40],['cardboard',45],['herb',15],['wire',8]],
+    crime: { 軽: 5, 中: 1, 重: 0 },
+    police: 3,
+  },
+  {
+    id: 'slum',
+    name: 'スラム倉庫',
+    desc: '入るな、と書いてある扉を、入る。',
+    cost: 1,
+    drops: [['wire',30],['powder',25],['pill',20],['wallet',12],['scrap',25]],
+    crime: { 軽: 20, 中: 30, 重: 25 },
+    police: 50,
+  },
+  {
+    id: 'customer',
+    name: '路地裏の客',
+    desc: '誰かが、薬を待っている。',
+    cost: 1,
+    drops: [],
+    crime: { 軽: 0, 中: 0, 重: 0 },
+    police: 0,
+    isCustomer: true,
+  },
+];
+
+const SHELTERS = [
+  { stage: 0, name: '路上', flavor: '空が屋根。', cost: 0, sanityRegen: 0, capacity: 8, stashCapacity: 0 },
+  { stage: 1, name: '段ボール小屋', flavor: '建築は芸術である。', cost: 200, sanityRegen: 5, capacity: 12, stashCapacity: 10 },
+  { stage: 2, name: '廃屋占拠', flavor: '所有権は、いる者にある。', cost: 1500, sanityRegen: 12, capacity: 20, stashCapacity: 25 },
+  { stage: 3, name: '賃貸ワンルーム', flavor: '初めて、合法的な眠り。', cost: 5000, sanityRegen: 25, capacity: 30, stashCapacity: 50 },
+  { stage: 4, name: '小さなアパート', flavor: '表札に、自分の名前。', cost: 15000, sanityRegen: 40, capacity: 50, stashCapacity: 100 },
+];
+
+const RECIPES = [
+  { name: 'ハーブ系滋養剤', flavor: '健康食品です（嘘）', requires: { herb: 2, water: 1 }, output: 'safe_drug' },
+  { name: '無認可の何か', flavor: '客は理由を聞かない', requires: { herb: 1, pill: 1, powder: 1 }, output: 'dark_drug' },
+  { name: '簡易補修', flavor: '段ボールを増やす', requires: { cardboard: 3, scrap: 1 }, output: 'cardboard', isCraft: true },
+];
+
+const SHOP = {
+  legit: [
+    { id: 'bento', price: 80, label: 'コンビニ弁当', flavor: '今日の弁当、賞味期限は明日。' },
+    { id: 'bread', price: 40, label: '菓子パン', flavor: '糖分は心の友。' },
+    { id: 'water', price: 30, label: 'ペットボトル水', flavor: '生きるために、飲む。' },
+    { id: 'cardboard', price: 30, label: '新品段ボール', flavor: '建材として買う日が来るとは。' },
+    { id: 'scrap', price: 60, label: '廃材セット', flavor: 'リサイクルショップの裏で。' },
+    { id: 'herb', price: 120, label: '乾燥ハーブ', flavor: '料理用、ということになっている。' },
+  ],
+  black: [
+    { id: 'pill', price: 200, label: '正体不明の錠剤', flavor: '名前を聞いてはいけない。', heat: 5 },
+    { id: 'powder', price: 450, label: '怪しい粉', flavor: '小麦粉だと、信じる勇気。', heat: 12 },
+    { id: 'wire', price: 180, label: '銅線（盗品？）', flavor: '出所は聞くな。', heat: 3 },
+    { id: 'wallet', price: 600, label: '中古財布', flavor: '中身は入っているか、いないか。', heat: 8 },
+  ],
+};
+
+// ============ STATE ============
+const state = {
+  day: 1,
+  ap: 3,
+  hp: 80,
+  hunger: 60,
+  sanity: 70,
+  cash: 50,
+  heat: 0,
+  inventory: [],   // ポケット（持ち歩き）
+  stash: [],       // 拠点ストレージ（小屋以上で解放）
+  shelter: 0,
+  log: [],
+  gameOver: false,
+  quests: [],      // 当日の依頼（最大3件）
+};
+
+// ============ UTILS ============
+const $ = id => document.getElementById(id);
+const rand = () => Math.random();
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function addLog(text, type='') {
+  state.log.unshift({ day: state.day, text, type });
+  if (state.log.length > 40) state.log.pop();
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function getCapacity() { return SHELTERS[state.shelter].capacity; }
+
+// ============ RENDER ============
+function render() {
+  renderStatus();
+  renderLocations();
+  renderInventory();
+  renderShelter();
+  renderLog();
+  $('dayCounter').textContent = `DAY ${String(state.day).padStart(2,'0')} / AP ${state.ap}`;
+  checkGameOver();
+}
+
+function renderStatus() {
+  const heatClass = state.heat > 50 ? 'heat-high' : '';
+  $('statusBar').innerHTML = `
+    <div class="stat ${state.hp < 30 ? 'danger' : ''}"><div class="label">体力</div><div class="value">${state.hp}</div></div>
+    <div class="stat ${state.hunger < 30 ? 'danger' : ''}"><div class="label">空腹度</div><div class="value">${state.hunger}</div></div>
+    <div class="stat ${state.sanity < 30 ? 'danger' : ''}"><div class="label">正気度</div><div class="value">${state.sanity}</div></div>
+    <div class="stat"><div class="label">所持金</div><div class="value">¥${state.cash}</div></div>
+    <div class="stat ${heatClass}"><div class="label">ヒート</div><div class="value">${state.heat}</div></div>
+  `;
+}
+
+function renderLocations() {
+  $('locations').innerHTML = LOCATIONS.map(loc => {
+    if (loc.isCustomer) {
+      const drugCount = state.inventory.filter(id => CARDS[id].type === 'drug' || CARDS[id].type === 'drug_illegal').length;
+      const aboutDarkRisk = Math.min(80, 10 + Math.floor(state.heat / 4));
+      return `
+        <button class="location" data-id="${loc.id}" style="background:#b8967a;border-color:var(--blood);" ${state.ap < loc.cost || state.gameOver ? 'disabled' : ''}>
+          <div class="name" style="color:var(--blood);">${loc.name}</div>
+          <div class="desc">${loc.desc}</div>
+          <div class="risks">
+            <span>所持薬 ${drugCount}個</span><br>
+            <span>合法薬: 安全 / 価格3倍</span><br>
+            <span class="risk-high">闇薬アウト率 ${aboutDarkRisk}% / 価格5倍</span>
+          </div>
+        </button>
+      `;
+    }
+    const heatBonus = Math.floor(state.heat / 20);
+    const policeChance = Math.min(95, loc.police + heatBonus * 5);
+    return `
+      <button class="location" data-id="${loc.id}" ${state.ap < loc.cost || state.gameOver ? 'disabled' : ''}>
+        <div class="name">${loc.name}</div>
+        <div class="desc">${loc.desc}</div>
+        <div class="risks">
+          <span>警察 ${policeChance}%</span><br>
+          <span>軽 ${loc.crime.軽}%</span>
+          <span>中 ${loc.crime.中}%</span>
+          <span class="${loc.crime.重 > 10 ? 'risk-high' : ''}">重 ${loc.crime.重}%</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+  document.querySelectorAll('.location').forEach(btn => {
+    btn.addEventListener('click', () => visitLocation(btn.dataset.id));
+  });
+}
+
+function renderInventory() {
+  const cap = getCapacity();
+  const shelter = SHELTERS[state.shelter];
+  const stashCap = shelter.stashCapacity;
+
+  // ポケット
+  if (state.inventory.length === 0) {
+    $('inventory').innerHTML = '<div class="empty">ポケットは空っぽ。それも自由だ。</div>';
+  } else {
+    $('inventory').innerHTML = state.inventory.map((cardId, i) => {
+      const c = CARDS[cardId];
+      const cls = c.type === 'drug_illegal' || c.type === 'reagent_dark' ? 'illegal' : (c.type === 'drug' ? 'rare' : '');
+      return `<div class="card ${cls}" data-idx="${i}" title="${c.flavor}">
+        <div class="cname">${c.name}</div>
+        <div class="cflavor">${c.flavor}</div>
+      </div>`;
+    }).join('');
+  }
+  $('pocketCap').textContent = `ポケット ${state.inventory.length}/${cap} — 持ち歩いている物`;
+
+  // 拠点ストレージ
+  if (stashCap > 0) {
+    $('stashWrap').style.display = 'block';
+    $('moveBtn').disabled = false;
+    $('moveBtn').textContent = '物 資 移 動';
+    if (state.stash.length === 0) {
+      $('stash').innerHTML = '<div class="empty">拠点には何も置いていない。</div>';
+    } else {
+      $('stash').innerHTML = state.stash.map((cardId, i) => {
+        const c = CARDS[cardId];
+        const cls = c.type === 'drug_illegal' || c.type === 'reagent_dark' ? 'illegal' : (c.type === 'drug' ? 'rare' : '');
+        return `<div class="card ${cls}" title="${c.flavor}">
+          <div class="cname">${c.name}</div>
+          <div class="cflavor">${c.flavor}</div>
+        </div>`;
+      }).join('');
+    }
+    $('stashCap').textContent = `拠点の隠し場所 ${state.stash.length}/${stashCap} — 警察も知らない`;
+  } else {
+    $('stashWrap').style.display = 'none';
+    $('moveBtn').disabled = true;
+    $('moveBtn').textContent = '物 資 移 動 (要 拠 点)';
+  }
+}
+
+function renderShelter() {
+  const s = SHELTERS[state.shelter];
+  $('shelterInfo').innerHTML = `
+    <div class="stage">${s.name}</div>
+    <div class="stage-flavor">"${s.flavor}"</div>
+    <div style="margin-top:6px;font-size:12px;color:var(--ink-soft);">正気回復 +${s.sanityRegen} / ポケット ${s.capacity} ${s.stashCapacity > 0 ? `/ 隠し場所 ${s.stashCapacity}` : '/ 隠し場所なし'}</div>
+  `;
+}
+
+function renderLog() {
+  if (state.log.length === 0) {
+    $('log').innerHTML = '<div class="empty">まだ何も起きていない。</div>';
+    return;
+  }
+  $('log').innerHTML = state.log.map(l =>
+    `<div class="log-entry ${l.type}"><span class="day">D${l.day}</span>${l.text}</div>`
+  ).join('');
+}
+
+// ============ ACTIONS ============
+function visitLocation(id) {
+  const loc = LOCATIONS.find(l => l.id === id);
+  if (state.ap < loc.cost) return;
+
+  // カスタマー分岐
+  if (loc.isCustomer) {
+    visitCustomer(loc);
+    return;
+  }
+
+  state.ap -= loc.cost;
+  state.hunger = clamp(state.hunger - 8, 0, 100);
+  state.hp = clamp(state.hp - 3, 0, 100);
+
+  // 警察遭遇判定
+  const heatBonus = Math.floor(state.heat / 20);
+  const policeChance = Math.min(95, loc.police + heatBonus * 5);
+  if (rand() * 100 < policeChance) {
+    handlePolice(loc);
+    render();
+    scrollToLog();
+    return;
+  }
+
+  // カード入手
+  const drops = [];
+  for (const [cardId, prob] of loc.drops) {
+    if (rand() * 100 < prob) drops.push(cardId);
+  }
+
+  if (drops.length === 0) {
+    addLog(`${loc.name}を歩き回ったが、何もなかった。`, 'bad');
+  } else {
+    const cap = getCapacity();
+    const accepted = [];
+    for (const d of drops) {
+      if (state.inventory.length < cap) {
+        state.inventory.push(d);
+        accepted.push(CARDS[d].name);
+      }
+    }
+    addLog(`${loc.name}で発見：${accepted.join('、')}`, 'good');
+    if (drops.length > accepted.length) {
+      addLog(`容量オーバーで${drops.length - accepted.length}個を諦めた。`, 'bad');
+    }
+  }
+
+  // 軽犯罪判定（場所固有）
+  if (rand() * 100 < loc.crime.軽) {
+    state.heat = clamp(state.heat + 3, 0, 100);
+    addLog(`軽い揉め事。誰かに睨まれた。(ヒート+3)`);
+  }
+  if (rand() * 100 < loc.crime.中) {
+    state.heat = clamp(state.heat + 8, 0, 100);
+    state.sanity = clamp(state.sanity - 5, 0, 100);
+    addLog(`厄介事に巻き込まれた。(ヒート+8 正気-5)`, 'bad');
+  }
+
+  render();
+  scrollToLog();
+}
+
+function scrollToLog() {
+  // ハイライト演出のために少し待ってからスクロール
+  requestAnimationFrame(() => {
+    $('logPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // 最新ログをフラッシュさせる
+    const latest = $('log').querySelector('.log-entry');
+    if (latest) {
+      latest.classList.add('flash');
+      setTimeout(() => latest.classList.remove('flash'), 1200);
+    }
+  });
+}
+
+function visitCustomer(loc) {
+  state.ap -= loc.cost;
+  state.hunger = clamp(state.hunger - 5, 0, 100);
+
+  // ポケット内の薬カード
+  const drugs = state.inventory
+    .map((id, i) => ({ id, i, card: CARDS[id] }))
+    .filter(x => x.card.type === 'drug' || x.card.type === 'drug_illegal');
+
+  if (drugs.length === 0) {
+    addLog(`${loc.name}に行ったが、何も売る薬がない。客は去った。`, 'bad');
+    render();
+    scrollToLog();
+    return;
+  }
+
+  // 不在判定 30%
+  if (rand() < 0.3) {
+    addLog(`${loc.name}で待ったが、誰も来なかった。`);
+    render();
+    scrollToLog();
+    return;
+  }
+
+  // 取引モーダルを開く
+  openCustomerDeal(drugs);
+}
+
+function openCustomerDeal(drugs) {
+  const html = `
+    <h3>路地裏の客</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-style:italic;">— 客は急いでいる。何を売る？</p>
+    <div class="craft-list">
+      ${drugs.map(x => {
+        const isDark = x.card.type === 'drug_illegal';
+        const basePrice = x.card.sellPrice;
+        const dealPrice = isDark ? basePrice * 5 : basePrice * 3;
+        const aboutRisk = Math.min(80, 10 + Math.floor(state.heat / 4));
+        return `
+          <div class="craft-recipe" style="${isDark?'border-color:var(--blood);':''}">
+            <div class="rname" style="${isDark?'color:var(--blood);':''}">${x.card.name}</div>
+            <div class="rdesc">"${x.card.flavor}"</div>
+            <div style="font-size:11px;margin-bottom:6px;">
+              買値 ¥${dealPrice} (通常の${isDark?'5':'3'}倍)<br>
+              ${isDark ? `<span style="color:var(--blood);">アウト率 ${aboutRisk}% — 重犯罪扱い</span>` : '<span style="color:var(--moss);">合法ルート、警察OK</span>'}
+            </div>
+            <button data-deal="${x.i}">売る</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div class="modal-actions" style="margin-top:16px;"><button class="btn" onclick="closeModal()">取引せず帰る</button></div>
+  `;
+  openModal(html);
+  document.querySelectorAll('[data-deal]').forEach(b => {
+    b.addEventListener('click', () => dealDrug(parseInt(b.dataset.deal)));
+  });
+}
+
+function dealDrug(idx) {
+  const id = state.inventory[idx];
+  const c = CARDS[id];
+  const isDark = c.type === 'drug_illegal';
+  const dealPrice = isDark ? c.sellPrice * 5 : c.sellPrice * 3;
+
+  state.inventory.splice(idx, 1);
+  closeModal();
+
+  if (isDark) {
+    const aboutRisk = Math.min(80, 10 + Math.floor(state.heat / 4));
+    if (rand() * 100 < aboutRisk) {
+      // アウト → 重犯罪
+      state.cash = Math.floor(state.cash * 0.3);
+      state.heat = clamp(state.heat + 50, 0, 100);
+      state.sanity = clamp(state.sanity - 25, 0, 100);
+      addLog(`闇薬の取引が摘発された。${c.name}を押収、所持金70%没収、重犯罪扱い。`, 'bad');
+      render();
+      scrollToLog();
+      return;
+    }
+    // 成功
+    state.cash += dealPrice;
+    state.heat = clamp(state.heat + 10, 0, 100);
+    addLog(`${c.name}を路地裏で¥${dealPrice}に売った。誰も見ていなかった。(ヒート+10)`, 'good');
+  } else {
+    state.cash += dealPrice;
+    addLog(`${c.name}を¥${dealPrice}で売った。客は満足げに去った。`, 'good');
+  }
+  render();
+  scrollToLog();
+}
+
+function handlePolice(loc) {
+  // 没収する所持品（違法系優先）— ポケット(inventory)のみ。拠点(stash)は安全。
+  const illegalIdx = state.inventory
+    .map((id, i) => ({ id, i, illegal: CARDS[id].type === 'drug_illegal' || CARDS[id].type === 'reagent_dark' }))
+    .filter(x => x.illegal);
+
+  let result = '';
+  let logType = 'bad';
+
+  if (illegalIdx.length > 0) {
+    const items = illegalIdx.map(x => CARDS[x.id].name).join('、');
+    state.inventory = state.inventory.filter((_, i) => !illegalIdx.some(x => x.i === i));
+    state.cash = Math.floor(state.cash * 0.5);
+    state.heat = clamp(state.heat + 30, 0, 100);
+    state.sanity = clamp(state.sanity - 15, 0, 100);
+    result = `警察に職質された。ポケットから${items}を没収、罰金で所持金半減。`;
+    addLog(result, logType);
+    if (state.heat >= 90) {
+      addLog('前科持ちの烙印。社会復帰の道は遠ざかった。', 'bad');
+    }
+  } else if (rand() < 0.5) {
+    state.heat = clamp(state.heat + 5, 0, 100);
+    const stashHasIllegal = state.stash.some(id => CARDS[id].type === 'drug_illegal' || CARDS[id].type === 'reagent_dark');
+    if (stashHasIllegal && state.shelter > 0) {
+      addLog(`警察に絡まれたが、ポケットは空だった。拠点の中身は知られていない。(ヒート+5)`, 'bad');
+    } else {
+      addLog(`警察に絡まれたが、ポケットは空だった。(ヒート+5)`, 'bad');
+    }
+  } else {
+    addLog(`角を曲がる前に警察を見て、引き返した。`);
+  }
+}
+
+// ============ MODAL ============
+function openModal(html) {
+  $('modalContent').innerHTML = html;
+  $('modal').classList.add('show');
+}
+function closeModal() {
+  $('modal').classList.remove('show');
+}
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+
+// ============ EAT ============
+$('eatBtn').addEventListener('click', () => {
+  const foods = state.inventory
+    .map((id, i) => ({ id, i, card: CARDS[id] }))
+    .filter(x => x.card.type === 'food');
+
+  if (foods.length === 0) {
+    openModal(`<h3>食事</h3><p style="font-style:italic;">食べるものが、ない。</p><p style="font-size:13px;color:var(--ink-soft);">— 拾うか、買うか、奪うか。</p><div class="modal-actions"><button class="btn" onclick="closeModal()">閉じる</button></div>`);
+    return;
+  }
+
+  const html = `
+    <h3>食事</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-style:italic;">— 何を口にするか、それが文明の証である。</p>
+    <div class="craft-list">
+      ${foods.map(x => `
+        <div class="craft-recipe">
+          <div class="rname">${x.card.name}</div>
+          <div class="rdesc">"${x.card.flavor}"</div>
+          <div style="font-size:11px;margin-bottom:6px;">体力 +${x.card.heal} / 空腹 +${x.card.heal * 2}</div>
+          <button data-eat="${x.i}">食べる</button>
+        </div>
+      `).join('')}
+    </div>
+    <div class="modal-actions" style="margin-top:16px;"><button class="btn" onclick="closeModal()">閉じる</button></div>
+  `;
+  openModal(html);
+  document.querySelectorAll('[data-eat]').forEach(b => {
+    b.addEventListener('click', () => eatItem(parseInt(b.dataset.eat)));
+  });
+});
+
+function eatItem(idx) {
+  const id = state.inventory[idx];
+  const c = CARDS[id];
+  state.hp = clamp(state.hp + c.heal, 0, 100);
+  state.hunger = clamp(state.hunger + c.heal * 2, 0, 100);
+  state.sanity = clamp(state.sanity + 2, 0, 100);
+  state.inventory.splice(idx, 1);
+  addLog(`${c.name}を食べた。(体力+${c.heal} 空腹+${c.heal * 2})`, 'good');
+  closeModal();
+  if (state.inventory.some(id => CARDS[id].type === 'food')) {
+    $('eatBtn').click();
+  }
+  render();
+}
+
+// ============ SHOP ============
+let shopTab = 'legit';
+$('shopBtn').addEventListener('click', () => renderShop());
+
+function renderShop() {
+  const items = SHOP[shopTab];
+  const isBlack = shopTab === 'black';
+  const html = `
+    <h3>${isBlack ? '闇 市' : 'コンビニ'}</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-style:italic;">— ${isBlack ? '看板はない。客が客を呼ぶ。' : '24時間、世界はあなたを待っている。'}</p>
+    <div style="display:flex;gap:6px;margin:12px 0;border-bottom:1px solid var(--ink-soft);padding-bottom:8px;">
+      <button class="btn" id="tabLegit" style="${shopTab==='legit'?'':'opacity:0.5;'}font-size:11px;padding:6px 12px;">コンビニ</button>
+      <button class="btn" id="tabBlack" style="${shopTab==='black'?'':'opacity:0.5;'}font-size:11px;padding:6px 12px;background:var(--blood);">闇 市</button>
+      <div style="margin-left:auto;font-family:'Special Elite',monospace;font-size:13px;align-self:center;">所持: ¥${state.cash}</div>
+    </div>
+    <div class="craft-list" style="max-height:340px;overflow-y:auto;">
+      ${items.map((s, i) => {
+        const can = state.cash >= s.price && state.inventory.length < getCapacity();
+        return `
+          <div class="craft-recipe">
+            <div class="rname">${s.label} <span style="float:right;color:${isBlack?'var(--blood)':'var(--ink)'};">¥${s.price}</span></div>
+            <div class="rdesc">"${s.flavor}"${s.heat ? ` <span style="color:var(--blood);">(ヒート+${s.heat})</span>` : ''}</div>
+            <button data-buy="${i}" ${can ? '' : 'disabled'}>${state.inventory.length >= getCapacity() ? '容量満杯' : '買う'}</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div class="modal-actions" style="margin-top:16px;"><button class="btn" onclick="closeModal()">閉じる</button></div>
+  `;
+  openModal(html);
+  $('tabLegit').addEventListener('click', () => { shopTab = 'legit'; renderShop(); });
+  $('tabBlack').addEventListener('click', () => { shopTab = 'black'; renderShop(); });
+  document.querySelectorAll('[data-buy]').forEach(b => {
+    b.addEventListener('click', () => buyItem(parseInt(b.dataset.buy)));
+  });
+}
+
+function buyItem(idx) {
+  const s = SHOP[shopTab][idx];
+  if (state.cash < s.price) return;
+  if (state.inventory.length >= getCapacity()) {
+    addLog('容量不足で買えなかった。', 'bad');
+    return;
+  }
+  state.cash -= s.price;
+  state.inventory.push(s.id);
+  if (s.heat) state.heat = clamp(state.heat + s.heat, 0, 100);
+  addLog(`${s.label}を¥${s.price}で買った。${s.heat ? '(ヒート+' + s.heat + ')' : ''}`, 'good');
+  renderShop();
+  render();
+}
+
+// ============ QUESTS ============
+// 依頼対象になりうるカード（薬以外、収集可能なもの）
+const QUEST_TARGETS = ['bento','bread','water','scrap','cardboard','wire','coin','herb','pill','wallet','safe_drug'];
+const QUEST_CLIENT_NAMES = [
+  'スーツの男', '薬局の店主', '工場の現場監督', '路上のホームレス仲間',
+  '夜勤明けのコンビニ店員', '若い学生', 'バーのマスター', '常連のおばあさん',
+  'タクシー運転手', '近所の主婦', '飲み屋帰りのサラリーマン', '怪しい外国人'
+];
+const QUEST_FLAVORS = [
+  'どうしても今日中に手に入れたいんだ。',
+  '昔の知り合いに頼まれてさ。',
+  '理由は聞かないでくれ。',
+  '急ぎでいるんだ、頼む。',
+  '相場より高く払うから、頼むよ。',
+];
+
+function generateQuests() {
+  state.quests = [];
+  const used = new Set();
+  for (let i = 0; i < 3; i++) {
+    let cardId;
+    let tries = 0;
+    do {
+      cardId = pick(QUEST_TARGETS);
+      tries++;
+    } while (used.has(cardId) && tries < 10);
+    used.add(cardId);
+    const qty = Math.floor(rand() * 9) + 2; // 2-10
+    const card = CARDS[cardId];
+    const basePrice = card.sellPrice || card.instantCash || 50;
+    const reward = Math.floor(basePrice * qty * 1.25);
+    state.quests.push({
+      id: cardId,
+      qty,
+      reward,
+      client: pick(QUEST_CLIENT_NAMES),
+      flavor: pick(QUEST_FLAVORS),
+      done: false,
+    });
+  }
+}
+
+$('questBtn').addEventListener('click', renderQuests);
+
+function renderQuests() {
+  const html = `
+    <h3>本日の依頼</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-style:italic;">— 日付が変われば、依頼も消える。</p>
+    <div class="craft-list">
+      ${state.quests.map((q, i) => {
+        const card = CARDS[q.id];
+        const counts = countAll();
+        const have = counts[q.id] || 0;
+        const can = !q.done && have >= q.qty;
+        return `
+          <div class="craft-recipe" style="${q.done?'opacity:0.4;':''}">
+            <div class="rname">${q.client}</div>
+            <div class="rdesc">"${q.flavor}"</div>
+            <div style="font-size:12px;margin-bottom:4px;">
+              欲しい物: <strong>${card.name} × ${q.qty}</strong> (所持 ${have})
+            </div>
+            <div style="font-size:12px;margin-bottom:6px;color:var(--moss);">
+              報酬: ¥${q.reward} (通常売却の1.25倍)
+            </div>
+            <button data-quest="${i}" ${can ? '' : 'disabled'}>${q.done ? '納品済' : (have >= q.qty ? '納品する' : '足りない')}</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--ink-soft);margin-top:10px;">※ ポケットと拠点、両方から納品できます。</div>
+    <div class="modal-actions" style="margin-top:12px;"><button class="btn" onclick="closeModal()">閉じる</button></div>
+  `;
+  openModal(html);
+  document.querySelectorAll('[data-quest]').forEach(b => {
+    b.addEventListener('click', () => deliverQuest(parseInt(b.dataset.quest)));
+  });
+}
+
+function countAll() {
+  // ポケット + 拠点の合算
+  const c = {};
+  state.inventory.forEach(id => c[id] = (c[id]||0) + 1);
+  state.stash.forEach(id => c[id] = (c[id]||0) + 1);
+  return c;
+}
+
+function deliverQuest(idx) {
+  const q = state.quests[idx];
+  if (q.done) return;
+  let need = q.qty;
+
+  // ポケットから優先消費
+  for (let i = state.inventory.length - 1; i >= 0 && need > 0; i--) {
+    if (state.inventory[i] === q.id) {
+      state.inventory.splice(i, 1);
+      need--;
+    }
+  }
+  // 足りなければ拠点から
+  for (let i = state.stash.length - 1; i >= 0 && need > 0; i--) {
+    if (state.stash[i] === q.id) {
+      state.stash.splice(i, 1);
+      need--;
+    }
+  }
+
+  if (need > 0) {
+    addLog('在庫が足りなかった。', 'bad');
+    closeModal();
+    render();
+    return;
+  }
+
+  state.cash += q.reward;
+  q.done = true;
+  state.sanity = clamp(state.sanity + 3, 0, 100);
+  addLog(`${q.client}に${CARDS[q.id].name}×${q.qty}を納品。¥${q.reward}を受け取った。`, 'good');
+  renderQuests();
+  render();
+}
+
+// ============ MOVE (Pocket <-> Stash) ============
+let moveTab = 'toStash';
+$('moveBtn').addEventListener('click', () => {
+  if (SHELTERS[state.shelter].stashCapacity <= 0) return;
+  renderMove();
+});
+
+function renderMove() {
+  const shelter = SHELTERS[state.shelter];
+  const pocketCap = shelter.capacity;
+  const stashCap = shelter.stashCapacity;
+  const isToStash = moveTab === 'toStash';
+  const source = isToStash ? state.inventory : state.stash;
+  const sourceLabel = isToStash ? `ポケット (${state.inventory.length}/${pocketCap})` : `隠し場所 (${state.stash.length}/${stashCap})`;
+  const destLabel = isToStash ? `→ 隠し場所 (${state.stash.length}/${stashCap})` : `→ ポケット (${state.inventory.length}/${pocketCap})`;
+  const destFull = isToStash ? state.stash.length >= stashCap : state.inventory.length >= pocketCap;
+
+  const html = `
+    <h3>物資移動</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-style:italic;">— 何を持ち歩き、何を隠すか。それが知恵である。</p>
+    <div style="display:flex;gap:6px;margin:12px 0;border-bottom:1px solid var(--ink-soft);padding-bottom:8px;">
+      <button class="btn" id="moveTabIn" style="${isToStash?'':'opacity:0.5;'}font-size:11px;padding:6px 12px;">ポケット → 拠点</button>
+      <button class="btn" id="moveTabOut" style="${!isToStash?'':'opacity:0.5;'}font-size:11px;padding:6px 12px;">拠点 → ポケット</button>
+    </div>
+    <div style="font-family:'Special Elite',monospace;font-size:12px;margin-bottom:8px;">${sourceLabel} ${destLabel}</div>
+    ${source.length === 0 ? '<div class="empty">移動できるものがない。</div>' :
+      `<div class="inventory" style="max-height:300px;">${source.map((id, i) => {
+        const c = CARDS[id];
+        const cls = c.type === 'drug_illegal' || c.type === 'reagent_dark' ? 'illegal' : (c.type === 'drug' ? 'rare' : '');
+        return `<div class="card ${cls}" data-move="${i}" style="cursor:pointer;${destFull ? 'opacity:0.4;pointer-events:none;' : ''}">
+          <div class="cname">${c.name}</div>
+          <div class="cflavor">タップで移動</div>
+        </div>`;
+      }).join('')}</div>`
+    }
+    ${destFull ? '<div class="empty" style="color:var(--blood);">移動先が満杯</div>' : ''}
+    <div class="modal-actions" style="margin-top:16px;"><button class="btn" onclick="closeModal()">閉じる</button></div>
+  `;
+  openModal(html);
+  $('moveTabIn').addEventListener('click', () => { moveTab = 'toStash'; renderMove(); });
+  $('moveTabOut').addEventListener('click', () => { moveTab = 'toPocket'; renderMove(); });
+  document.querySelectorAll('[data-move]').forEach(b => {
+    b.addEventListener('click', () => moveItem(parseInt(b.dataset.move)));
+  });
+}
+
+function moveItem(idx) {
+  if (moveTab === 'toStash') {
+    const id = state.inventory[idx];
+    if (state.stash.length >= SHELTERS[state.shelter].stashCapacity) return;
+    state.inventory.splice(idx, 1);
+    state.stash.push(id);
+    addLog(`${CARDS[id].name}を拠点にしまった。`);
+  } else {
+    const id = state.stash[idx];
+    if (state.inventory.length >= SHELTERS[state.shelter].capacity) return;
+    state.stash.splice(idx, 1);
+    state.inventory.push(id);
+    addLog(`${CARDS[id].name}をポケットに入れた。`);
+  }
+  renderMove();
+  render();
+}
+
+// ============ CRAFT ============
+$('craftBtn').addEventListener('click', () => {
+  const html = `
+    <h3>合成 / 製薬</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-style:italic;">— 化学とは、希望と絶望の混合である。</p>
+    <div class="craft-list">
+      ${RECIPES.map((r, i) => {
+        const counts = countInventory();
+        const can = Object.entries(r.requires).every(([k,v]) => (counts[k]||0) >= v);
+        const reqs = Object.entries(r.requires).map(([k,v]) => `${CARDS[k].name}×${v}`).join(' + ');
+        return `
+          <div class="craft-recipe">
+            <div class="rname">${r.name}</div>
+            <div class="rdesc">"${r.flavor}"</div>
+            <div style="font-size:11px;margin-bottom:6px;">必要：${reqs}</div>
+            <button data-recipe="${i}" ${can ? '' : 'disabled'}>合成する</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div class="modal-actions" style="margin-top:16px;"><button class="btn" onclick="closeModal()">閉じる</button></div>
+  `;
+  openModal(html);
+  document.querySelectorAll('[data-recipe]').forEach(b => {
+    b.addEventListener('click', () => craft(parseInt(b.dataset.recipe)));
+  });
+});
+
+function countInventory() {
+  const c = {};
+  state.inventory.forEach(id => c[id] = (c[id]||0) + 1);
+  return c;
+}
+
+function craft(idx) {
+  const r = RECIPES[idx];
+  // 消費
+  for (const [k, v] of Object.entries(r.requires)) {
+    for (let i = 0; i < v; i++) {
+      const pos = state.inventory.indexOf(k);
+      if (pos >= 0) state.inventory.splice(pos, 1);
+    }
+  }
+  // 生成
+  if (state.inventory.length < getCapacity()) {
+    state.inventory.push(r.output);
+    addLog(`${r.name}を合成した。`, 'good');
+  } else {
+    addLog(`容量不足で完成品を捨てた。`, 'bad');
+  }
+  closeModal();
+  render();
+}
+
+// ============ SELL ============
+$('sellBtn').addEventListener('click', () => {
+  const sellable = state.inventory
+    .map((id, i) => ({ id, i, card: CARDS[id] }))
+    .filter(x => x.card.sellable || x.card.instantCash);
+
+  if (sellable.length === 0) {
+    openModal(`<h3>売却</h3><p>売れるものが、何もない。</p><div class="modal-actions"><button class="btn" onclick="closeModal()">閉じる</button></div>`);
+    return;
+  }
+
+  const html = `
+    <h3>売却</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-style:italic;">— 闇のものは闇に、光のものは光に。</p>
+    <div class="craft-list">
+      ${sellable.map(x => `
+        <div class="craft-recipe">
+          <div class="rname">${x.card.name}</div>
+          <div class="rdesc">"${x.card.flavor}"</div>
+          <div style="font-size:11px;margin-bottom:6px;">買取: ¥${x.card.sellPrice || x.card.instantCash}${x.card.heat ? ` (ヒート+${x.card.heat})` : ''}</div>
+          <button data-sell="${x.i}">売る</button>
+        </div>
+      `).join('')}
+    </div>
+    <div class="modal-actions" style="margin-top:16px;"><button class="btn" onclick="closeModal()">閉じる</button></div>
+  `;
+  openModal(html);
+  document.querySelectorAll('[data-sell]').forEach(b => {
+    b.addEventListener('click', () => sellItem(parseInt(b.dataset.sell)));
+  });
+});
+
+function sellItem(idx) {
+  const id = state.inventory[idx];
+  const c = CARDS[id];
+  const price = c.sellPrice || c.instantCash || 0;
+  state.cash += price;
+  if (c.heat) state.heat = clamp(state.heat + c.heat, 0, 100);
+  state.inventory.splice(idx, 1);
+  addLog(`${c.name}を¥${price}で売った。${c.heat ? '(ヒート+' + c.heat + ')' : ''}`, 'good');
+  closeModal();
+  // 売却画面リロード
+  if (state.inventory.some(id => CARDS[id].sellable || CARDS[id].instantCash)) {
+    $('sellBtn').click();
+  }
+  render();
+}
+
+// ============ UPGRADE SHELTER ============
+$('upgradeBtn').addEventListener('click', () => {
+  const next = SHELTERS[state.shelter + 1];
+  if (!next) {
+    openModal(`<h3>頂点</h3><p>これ以上、上はない。少なくとも、この街には。</p><div class="modal-actions"><button class="btn" onclick="closeModal()">閉じる</button></div>`);
+    return;
+  }
+  const can = state.cash >= next.cost;
+  openModal(`
+    <h3>拠点強化：${next.name}</h3>
+    <p style="font-style:italic;color:var(--ink-soft);">"${next.flavor}"</p>
+    <p>必要金額：¥${next.cost} / 所持：¥${state.cash}</p>
+    <p style="font-size:13px;">正気回復 +${next.sanityRegen} / 容量 ${next.capacity}</p>
+    <div class="modal-actions">
+      <button class="btn" id="confirmUpgrade" ${can ? '' : 'disabled'}>強化する</button>
+      <button class="btn" onclick="closeModal()">やめる</button>
+    </div>
+  `);
+  $('confirmUpgrade')?.addEventListener('click', () => {
+    state.cash -= next.cost;
+    state.shelter += 1;
+    addLog(`拠点を「${next.name}」に強化した。`, 'good');
+    closeModal();
+    render();
+  });
+});
+
+// ============ END DAY ============
+$('endDayBtn').addEventListener('click', endDay);
+
+function endDay() {
+  // 食料消費
+  state.hunger = clamp(state.hunger - 20, 0, 100);
+  if (state.hunger < 20) {
+    // 自動で食料消費
+    const foodIdx = state.inventory.findIndex(id => CARDS[id].type === 'food');
+    if (foodIdx >= 0) {
+      const c = CARDS[state.inventory[foodIdx]];
+      state.hunger = clamp(state.hunger + c.heal * 2, 0, 100);
+      state.hp = clamp(state.hp + c.heal, 0, 100);
+      addLog(`空腹に耐えかね、${c.name}を食べた。`);
+      state.inventory.splice(foodIdx, 1);
+    } else {
+      state.hp = clamp(state.hp - 15, 0, 100);
+      addLog(`空腹のまま眠った。体が悲鳴を上げる。(体力-15)`, 'bad');
+    }
+  }
+
+  // 拠点回復
+  const shelter = SHELTERS[state.shelter];
+  state.sanity = clamp(state.sanity + shelter.sanityRegen, 0, 100);
+  if (state.shelter === 0) {
+    state.sanity = clamp(state.sanity - 8, 0, 100);
+    addLog(`路上の夜は、心を削る。(正気-8)`, 'bad');
+  } else if (shelter.sanityRegen > 0) {
+    addLog(`${shelter.name}で眠る。(正気+${shelter.sanityRegen})`, 'good');
+  }
+
+  // ヒート減衰
+  state.heat = clamp(state.heat - 5, 0, 100);
+
+  // 勝利判定
+  if (state.cash >= 10000 && state.shelter >= 3) {
+    showEnding('rise', '通帳を眺める。数字は嘘をつかない。あなたは、街の底から這い上がった。');
+    return;
+  }
+  if (state.cash >= 30000) {
+    showEnding('king', '裏路地で、誰もがあなたの名を口にする。これは勝利か、堕落か。');
+    return;
+  }
+
+  state.day += 1;
+  state.ap = 3;
+  generateQuests();
+  addLog('新しい一日。新しい依頼が街に流れている。');
+  render();
+}
+
+// ============ GAME OVER ============
+function checkGameOver() {
+  if (state.gameOver) return;
+  if (state.hp <= 0) showEnding('death', '冷たい朝、誰も気づかない。');
+  else if (state.sanity <= 0) showEnding('mad', '空が話しかけてくる。あなたはそれに、笑顔で答える。');
+  else if (state.heat >= 100) showEnding('jail', '鉄格子の向こうから、街が見える。');
+}
+
+function showEnding(type, text) {
+  state.gameOver = true;
+  const titles = {
+    death: 'GAME OVER',
+    mad: '正気の終わり',
+    jail: '鉄格子の中',
+    rise: 'それでも、夜は明けた',
+    king: '裏路地の王',
+  };
+  const isWin = type === 'rise' || type === 'king';
+  openModal(`
+    <div class="game-over">
+      <h2 style="color:${isWin ? 'var(--moss)' : 'var(--blood)'};">${titles[type]}</h2>
+      <p style="font-size:18px;font-style:italic;">${text}</p>
+      <p style="margin-top:20px;font-family:'Special Elite',monospace;font-size:14px;">DAY ${state.day} で終了 / 所持金 ¥${state.cash}</p>
+      <div class="modal-actions" style="justify-content:center;margin-top:20px;">
+        <button class="btn" onclick="location.reload()">最初からやり直す</button>
+      </div>
+    </div>
+  `);
+}
+
+// ============ INIT ============
+document.querySelectorAll('.qn-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    const target = document.getElementById(b.dataset.jump);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+addLog('目が覚めた。空腹だ。');
+addLog('— STREET SURVIVOR Day 1 —');
+generateQuests();
+render();
+</script>
+</body>
+</html>
